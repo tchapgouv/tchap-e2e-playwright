@@ -20,7 +20,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : 3,
 
   /* use retries to handle flaky tests */
-  retries: process.env.CI ? 2 : 2,
+  retries: process.env.CI ? 1 : 1,
 
   /* Reporter to use */
   // On CI (public logs), only print test titles and statuses

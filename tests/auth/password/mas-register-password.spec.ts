@@ -1,15 +1,14 @@
 import { test, expect } from '../../../fixtures/auth-fixture';
 import { TestUser } from '../../../utils/auth-helpers';
 import { STANDARD_EMAIL_DOMAIN } from '../../../utils/config';
-import { getLatestVerificationCode } from '../../../utils/mailpit';
 import { MasAdminClient } from '../../../utils/mas-admin';
 
 test.describe('MAS Register password', () => {
   const PASSWORd = 'sdf78qsd!9090ssss';
 
+  // This test is intentionally ignored.
+  //the error page has been deactivated for the moment because the MAS accepts user registration without oauth session
   test.skip('without oauth2 session', async ({ page, screenChecker: screen }) => {
-    // This test is intentionally ignored.
-    //the error page has been deactivated for the moment because the MAS unit tests must be fixed
 
     await page.goto('/register');
 
@@ -37,10 +36,8 @@ test.describe('MAS Register password', () => {
   });
 
    test('when user already exists with a colliding email', async ({
-    browser,
     page,
     screenChecker:screen,
-    startTchapRegisterWithEmail,
   }) => {
     const masAdminClient = await MasAdminClient.createDefaultMAS();
 
@@ -76,6 +73,11 @@ test.describe('MAS Register password', () => {
     await screen(page, '/register');
     await page.getByRole('button').filter({ hasText: 'Continuer avec mon adresse mail' }).click();
 
+    // Modify input readonly properties only for tests
+    await page
+      .locator('input[name="email"]')
+      .evaluate(el => el.removeAttribute('readonly'));
+      
     await page.locator('input[name="email"]').fill(user_2.email);
     await page.locator('input[name="password"]').fill(PASSWORd);
     await page.locator('input[name="password_confirm"]').fill(PASSWORd);

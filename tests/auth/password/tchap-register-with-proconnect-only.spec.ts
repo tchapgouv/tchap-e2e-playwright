@@ -134,39 +134,6 @@ test.describe('Tchap : register with ProConnect-only domain', () => {
     await screen(page, '/register');
   });
 
-  test.skip('password registration form is still reachable by crafting the URL when the button is hidden', async ({
-    page,
-    screenChecker: screen,
-  }) => {
-    await masAdminClient?.setPolicyData({
-      register_proconnect_only_domains: [domainToRegex(STANDARD_EMAIL_DOMAIN)],
-    });
-
-    // A user whose email domain is ProConnect-only lands on the register
-    // page: the "continue with email" button is hidden
-    const user = generateTestUserData(STANDARD_EMAIL_DOMAIN);
-    await startRegisterFlowWithEmail(page, user.email, screen);
-    await expect(
-      page.getByRole('button').filter({ hasText: 'Continuer avec mon adresse mail' })
-    ).toBeHidden();
-
-    // KNOWN GAP: the protection is UI-level only.
-    const grantQuery = new URL(page.url()).search;
-    await page.goto(`/register/password${grantQuery}`);
-
-    // The password registration form is displayed, prefilled with the
-    // login_hint email of the grant
-    await expect(page.locator('input[name="email"]')).toHaveValue(user.email);
-    await screen(page, '/register/password');
-
-    // The password registration form is displayed, without login_hint
-    await page.goto(`/register`);
-    await expect(page.locator('input[name="email"]')).toBeEmpty();
-    await screen(page, '/register/password');
-
-
-  });
-
   test('tchap register with oidc native', async ({
     page,
     userData: user,
@@ -209,6 +176,7 @@ test.describe('Tchap : register with ProConnect-only domain', () => {
     expect(created_user.attributes.username).toContain(user.username);
   });
 
+  //email is read only, can not be modified anymore
   test('with not invited email', async ({
     page,
     userData: user,
@@ -222,6 +190,11 @@ test.describe('Tchap : register with ProConnect-only domain', () => {
     await screen(page, '/register');
     await page.getByRole('button').filter({ hasText: 'Continuer avec mon adresse mail' }).click();
     await expect(page.locator('input[name="email"]')).toHaveValue(user.email);
+
+    // Modify input readonly properties only for tests
+    await page
+      .locator('input[name="email"]')
+      .evaluate(el => el.removeAttribute('readonly'));
 
     //change email with not invited email
     await page.locator('input[name="email"]').fill(not_invited_user.email);
@@ -246,6 +219,7 @@ test.describe('Tchap : register with ProConnect-only domain', () => {
     ).toBeVisible();
   });
 
+  //email is read only, can not be modified anymore
   test('with email on wrong server', async ({
     page,
     userData: user,
@@ -259,6 +233,12 @@ test.describe('Tchap : register with ProConnect-only domain', () => {
     await screen(page, '/register');
     await page.getByRole('button').filter({ hasText: 'Continuer avec mon adresse mail' }).click();
     await expect(page.locator('input[name="email"]')).toHaveValue(user.email);
+
+
+    // Modify input readonly properties only for tests
+    await page
+      .locator('input[name="email"]')
+      .evaluate(el => el.removeAttribute('readonly'));
 
     //change email with not invited email
     await page.locator('input[name="email"]').fill(wrong_server_user.email);
