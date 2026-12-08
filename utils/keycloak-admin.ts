@@ -174,6 +174,37 @@ export async function deleteKeycloakUser(userId: string): Promise<void> {
 }
 
 /**
+ * Update the email of an existing Keycloak user (same user id, so same `sub`)
+ */
+export async function updateKeycloakUserEmail(userId: string, email: string): Promise<void> {
+  console.log(`[Keycloak API] Updating email of user ${userId} to: ${email}`);
+  const token = await getKeycloakAdminToken();
+  const apiRequestContext = await getApiContext();
+
+  const response = await apiRequestContext.put(
+    `/admin/realms/${KEYCLOAK_REALM}/users/${userId}`,
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      data: { email, emailVerified: true },
+    }
+  );
+
+  if (!response.ok()) {
+    const errorText = await response.text();
+    console.error(
+      `[Keycloak API] Failed to update user email: ${response.status()} - ${errorText}`
+    );
+    throw new Error(
+      `Failed to update Keycloak user email: ${response.status()} - ${errorText}`
+    );
+  }
+  console.log(`[Keycloak API] User email updated successfully`);
+}
+
+/**
  * Check if a user exists in Keycloak
  */
 export async function checkKeycloakUserExists(username: string): Promise<boolean> {
