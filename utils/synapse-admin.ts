@@ -110,3 +110,43 @@ export async function getUserThreepidEmail(userDetails: any): Promise<string | n
 export function createMxId(username:string) : string{
   return `@${username}:${MATRIX_URL.replace("https://matrix.", "")}`
 }
+
+
+/**
+ * Helper function to get red list status using the Synapse admin API
+ *
+ * @param request - Playwright API request context
+ * @param matrixId - Matrix user ID (e.g. @username:domain)
+ * @returns Promise resolving to the API response
+ */
+export async function getRedListStatus(
+  request: APIRequestContext,
+  localpart: string,
+): Promise<any> {
+  
+  const matrixId = createMxId(localpart);
+
+  console.log(`[Synapse API] Getting red list status for user: ${matrixId}`);
+
+  const response = await request.get(
+    `${MATRIX_URL}/_synapse/tchap/admin/tchap_red_list/${encodeURIComponent(matrixId)}`,
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${SYNAPSE_ADMIN_TOKEN}`,
+      }
+    }
+  );
+
+  if (!response.ok()) {
+    const errorText = await response.text();
+    console.error(
+      `[Synapse API] Failed to get red list status: ${response.status()} - ${errorText}`
+    );
+    throw new Error(`Failed to get red list status: ${response.status()} - ${errorText}`);
+  }
+
+  const result = await response.json();
+  console.log(`[Synapse API] red list status get successfully: ${JSON.stringify(result)}`);
+  return result;
+}
