@@ -22,7 +22,7 @@ export async function setAccountExpiration(
   console.log(`[Synapse API] Setting expiration for user: ${matrixId} to timestamp: ${expirationTs}`);
 
   const response = await request.post(
-    `${MATRIX_URL}/_synapse/client/email_account_validity/admin`,
+    `${MATRIX_URL}/_synapse/tchap/admin/email_account_validity/update`,
     {
       headers: {
         'Content-Type': 'application/json',
