@@ -65,7 +65,27 @@ export default defineConfig({
     
     {
       name: 'chromium',
+      // These specs mutate the global MAS policy data: they run in their own
+      // project (below) so they never run in parallel with other tests.
+      testIgnore: /tchap-(login|register)-with-proconnect-only\.spec\.ts/,
       use: { 
+        contextOptions: {
+          permissions: ['clipboard-read', 'clipboard-write'],
+        },
+        ...devices['Desktop Chrome'],
+      }
+    },
+    {
+      // Specs that modify the global MAS policy data. Projects run
+      // sequentially, so this project runs before/after the others but
+      // never in parallel with them.
+      name: 'chromium-proconnect-only',
+      testMatch: /tchap-(login|register)-with-proconnect-only\.spec\.ts/,
+      fullyParallel: false,
+      workers: 1,
+      // A retry would re-run the test against a mutated global server state
+      retries: 0,
+      use: {
         contextOptions: {
           permissions: ['clipboard-read', 'clipboard-write'],
         },
