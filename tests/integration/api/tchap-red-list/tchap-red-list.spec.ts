@@ -18,7 +18,7 @@ test.describe('API - Red List', () => {
     const user = await loginWithNewUser(masAdminClient, standardUserOptions());
     matrix = user.matrix;
     masId = user.masId;
-    mxId = user.username
+    mxId = user.mxId
   });
 
   test('Scenario 1: User setting himself on the red list and remove from the red list', async ({request}) => {
