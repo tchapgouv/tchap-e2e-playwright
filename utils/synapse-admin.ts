@@ -121,15 +121,13 @@ export function createMxId(username:string) : string{
  */
 export async function getRedListStatus(
   request: APIRequestContext,
-  localpart: string,
+  mxId: string,
 ): Promise<any> {
-  
-  const matrixId = createMxId(localpart);
 
-  console.log(`[Synapse API] Getting red list status for user: ${matrixId}`);
+  console.log(`[Synapse API] Getting red list status for user: ${mxId}`);
 
   const response = await request.get(
-    `${MATRIX_URL}/_synapse/tchap/admin/tchap_red_list/${encodeURIComponent(matrixId)}`,
+    `${MATRIX_URL}/_synapse/tchap/admin/tchap_red_list/${encodeURIComponent(mxId)}`,
     {
       headers: {
         'Content-Type': 'application/json',

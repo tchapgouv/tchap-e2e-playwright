@@ -10,7 +10,7 @@ import { getRedListStatus } from '../../../../utils/synapse-admin';
 test.describe('API - Red List', () => {
   let matrix: MatrixApi;
   let masId: string;
-  let username: string;
+  let mxId: string;
   let masAdminClient: MasAdminClient;
 
   test.beforeAll(async () => {
@@ -18,7 +18,7 @@ test.describe('API - Red List', () => {
     const user = await loginWithNewUser(masAdminClient, standardUserOptions());
     matrix = user.matrix;
     masId = user.masId;
-    username = user.username
+    mxId = user.username
   });
 
   test('Scenario 1: User setting himself on the red list and remove from the red list', async ({request}) => {
@@ -29,7 +29,7 @@ test.describe('API - Red List', () => {
     await client.setAccountData('im.vector.hide_profile' as any, { "hide_profile": true } as any);
 
     // Call the Synapse API to set account expiration
-    let hide = await getRedListStatus(request, username);
+    let hide = await getRedListStatus(request, mxId);
 
     // Check if he is on the red list
     expect(hide).toStrictEqual({
@@ -42,7 +42,7 @@ test.describe('API - Red List', () => {
     await client.setAccountData('im.vector.hide_profile' as any, { "hide_profile": false } as any);
 
     // Call the Synapse API to set account expiration
-    hide = await getRedListStatus(request, username);
+    hide = await getRedListStatus(request, mxId);
 
     // Check if he is not on the red list anymore
     expect(hide).toStrictEqual({
