@@ -12,24 +12,22 @@ import { SYNAPSE_ADMIN_TOKEN, MATRIX_URL } from './config';
  */
 export async function setAccountExpiration(
   request: APIRequestContext,
-  localpart: string,
+  mxId: string,
   expirationTs: number,
   enableRenewalEmails: boolean = true
 ): Promise<any> {
-  
-  const matrixId = createMxId(localpart);
 
-  console.log(`[Synapse API] Setting expiration for user: ${matrixId} to timestamp: ${expirationTs}`);
+  console.log(`[Synapse API] Setting expiration for user: ${mxId} to timestamp: ${expirationTs}`);
 
   const response = await request.post(
-    `${MATRIX_URL}/_synapse/client/email_account_validity/admin`,
+    `${MATRIX_URL}/_synapse/tchap/admin/email_account_validity/update`,
     {
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${SYNAPSE_ADMIN_TOKEN}`,
       },
       data: {
-        user_id: matrixId,
+        user_id: mxId,
         expiration_ts: expirationTs,
         enable_renewal_emails: enableRenewalEmails,
       },
