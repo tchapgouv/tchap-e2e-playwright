@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { AccessRulesEventType, type MatrixApi } from '../../../../utils/matrix-api';
+import { type MatrixApi } from '../../../../utils/matrix-api';
 import { MasAdminClient } from '../../../../utils/mas-admin';
 import {
   loginWithNewUser,
@@ -10,7 +10,7 @@ import { setAccountExpiration } from '../../../../utils/synapse-admin';
 test.describe('API - Account Validity', () => {
   let matrix: MatrixApi;
   let masId: string;
-  let username: string;
+  let mxId: string;
   let masAdminClient: MasAdminClient;
 
   test.beforeAll(async () => {
@@ -18,7 +18,7 @@ test.describe('API - Account Validity', () => {
     const user = await loginWithNewUser(masAdminClient, standardUserOptions());
     matrix = user.matrix;
     masId = user.masId;
-    username = user.username
+    mxId = user.mxId
   });
 
   test('Scenario 1: should send a 403 error when account is expired', async ({request}) => {
@@ -27,7 +27,7 @@ test.describe('API - Account Validity', () => {
     console.log(`Setting expiration timestamp to: ${expirationTs} (1 hour in the past)`);
 
     // Call the Synapse API to set account expiration
-    await setAccountExpiration(request, username, expirationTs, true);
+    await setAccountExpiration(request, mxId, expirationTs, true);
 
     // Should get a 403 error when calling /_matrix/client/v3/account/whoami
     await expect(async () => {
