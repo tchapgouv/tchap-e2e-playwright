@@ -245,7 +245,7 @@ test.describe('Minimal scenario', () => {
 
       await screenChecker(page, '/register');
       await page.getByRole('button').filter({ hasText: 'Continuer avec mon adresse mail' }).click();
-      await screenChecker(page, '/register/password');
+      await screenChecker(page, '/register');
       await expect(page.locator('input[name="email"]')).toHaveValue(agent_user.email);
 
       await page.locator('input[name="password"]').fill(agent_user.password);
@@ -290,7 +290,7 @@ test.describe('Minimal scenario', () => {
         .getByRole('textbox', { name: 'Saisir le code de vérification' })
         .fill(verificationCode);
       await page.getByRole('button', { name: 'Terminer la configuration' }).click();
-      await page.getByRole('button', { name: 'Terminé' }).click();
+      await expect(page.getByRole('button', { name: 'Changer le code de vérification' })).toBeVisible();
       await page.getByRole('button', { name: 'Fermer la boîte de dialogue' }).click();
 
       //click on
