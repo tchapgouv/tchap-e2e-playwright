@@ -1,10 +1,14 @@
 import { test, expect } from '../../../fixtures/auth-fixture';
 import {
+  cleanupKeycloakTestUser,
   createKeycloakTestUser,
+  generateTestUserData,
   performOidcLogin,
   type TestUser,
 } from '../../../utils/auth-helpers';
+import { updateKeycloakUserEmail } from '../../../utils/keycloak-admin';
 import { MasAdminClient } from '../../../utils/mas-admin';
+import { getUserDetails } from '../../../utils/synapse-admin';
 import { STANDARD_EMAIL_DOMAIN } from '../../../utils/config';
 
 test.describe('MAS Login OIDC', () => {
@@ -176,6 +180,63 @@ test.describe('MAS Login OIDC', () => {
       // Clean up the MAS user
       await masAdminClient.deactivateUser(user.masId);
       console.log(`Cleaned up MAS user: ${user.username}`);
+    }
+  });
+
+  test('email change at upstream keeps the same account and syncs the new email', async ({
+    page,
+    request,
+    browser,
+    screenChecker,
+  }) => {
+    test.setTimeout(60000);
+    const masAdminClient = await MasAdminClient.createDefaultMAS();
+    const domain = STANDARD_EMAIL_DOMAIN;
+
+    const user = await createKeycloakTestUser(generateTestUserData(domain));
+    const oldEmail = user.email;
+    const newEmail = `renamed-${Date.now()}@${domain}`;
+
+    try {
+      // First login: creates the MAS account and the upstream link (same sub)
+      await performOidcLogin(page, user, screenChecker);
+      await expect(page.locator('text=Connecté')).toBeVisible();
+
+      const firstUser = await masAdminClient.getUserByEmail(oldEmail);
+      user.masId = firstUser.id;
+      const localpart = firstUser.attributes.username;
+      expect(await masAdminClient.oauthLinkExistsBySubject(user.username)).toBe(true);
+
+      // Change the email on the upstream identity; the sub stays the same
+      await updateKeycloakUserEmail(user.keycloakId!, newEmail);
+      user.email = newEmail;
+
+      // Second login with the same upstream account, in a fresh browser context
+      page = await (await browser.newContext()).newPage();
+      await performOidcLogin(page, user, screenChecker);
+      await expect(page.locator('text=Connecté')).toBeVisible();
+
+      // MAS: same account (no new identity), now carrying the new email, link unchanged
+      const secondUser = await masAdminClient.getUserByEmail(newEmail);
+      expect(secondUser.id).toBe(user.masId);
+      expect(secondUser.attributes.username).toBe(localpart);
+      expect(await masAdminClient.oauthLinkExistsBySubject(user.username)).toBe(true);
+
+      // Synapse: the provision job is async, poll the admin API
+      await expect
+        .poll(async () => (await getUserDetails(request, localpart)).threepids, {
+          timeout: 10000,
+        })
+        .toEqual(
+          expect.arrayContaining([expect.objectContaining({ medium: 'email', address: newEmail })])
+        );
+
+    } finally {
+      if (user.masId) {
+        await masAdminClient.deactivateUser(user.masId);
+      }
+      await cleanupKeycloakTestUser(user);
+      console.log(`Cleaned up user: ${user.username}`);
     }
   });
 });
