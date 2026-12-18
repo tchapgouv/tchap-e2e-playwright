@@ -241,7 +241,9 @@ test.describe('Minimal scenario', () => {
       await page.locator('input').fill(agent_user.email);
       await page.getByRole('button').filter({ hasText: 'Continuer' }).click();
 
-      await screenChecker(page, '/register');
+      await screenChecker(page, '/login');
+      await page.getByRole('link', { name: 'Créer un compte' }).click();
+
       await page.getByRole('button').filter({ hasText: 'Continuer avec mon adresse mail' }).click();
       await expect(page.locator('input[name="email"]')).toHaveValue(agent_user.email);
 
@@ -305,7 +307,7 @@ test.describe('Minimal scenario', () => {
       //disconnect
       await page.getByRole('button', { name: 'Menu utilisateur' }).click();
       await page.getByRole('button', { name: 'Supprimer cet appareil' }).click();
-      await page.locator('#mx_Dialog_Container').getByRole('button', { name: 'Supprimer cet appareil' }).click();
+      await page.locator('#mx_Dialog_Container').getByRole('button', { name: 'Supprimer cet appareil quand' }).click();
       
       await page.getByRole('link', { name: 'Se connecter' }).click();
       await page.getByRole('textbox', { name: 'Votre adresse mail' }).fill(agent_user.email);
@@ -454,7 +456,8 @@ test.describe('Minimal scenario', () => {
       await page_ext.getByRole('heading', { name: 'Êtes-vous un(e) invité(e)' })
       await page_ext.getByText('Continuer').click();
 
-      await screenChecker(page_ext, '/register');
+      await screenChecker(page, '/login');
+      await page_ext.getByRole('link', { name: 'Créer un compte' }).click();
       await page_ext.getByRole('button').filter({ hasText: 'Continuer avec mon adresse mail' }).click();
       await expect(page_ext.locator('input[name="email"]')).toHaveValue(external_user.email);
 
