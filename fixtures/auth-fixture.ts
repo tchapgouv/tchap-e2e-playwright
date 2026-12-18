@@ -113,8 +113,6 @@ async function startTchapRegisterWithEmailFixture(
 ) {
   const start = async (page: Page, email: string) => {
     await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'load' });
-    await screenChecker(page, '#/welcome');
-    await page.getByRole('link').filter({ hasText: 'Créer un compte' }).click();
 
     await screenChecker(page, '#/email-precheck-sso');
     await page.locator('input').fill(email);

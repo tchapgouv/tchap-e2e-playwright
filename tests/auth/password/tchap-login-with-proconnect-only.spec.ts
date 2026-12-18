@@ -51,9 +51,6 @@ test.describe('Tchap : login with ProConnect-only domain', () => {
 
     await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'networkidle' });
 
-    await screenChecker(page, `#/welcome`);
-    await page.getByRole('link').filter({ hasText: 'Se connecter' }).click();
-
     await screenChecker(page, `#/email-precheck-sso`);
     await page.locator('input').fill(userData.email);
     await page.getByRole('button').filter({ hasText: 'Continuer' }).click();
@@ -84,8 +81,6 @@ test.describe('Tchap : login with ProConnect-only domain', () => {
 
     await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'networkidle' });
 
-    await screenChecker(page, `#/welcome`);
-    await page.getByRole('link').filter({ hasText: 'Se connecter' }).click();
 
     await screenChecker(page, `#/email-precheck-sso`);
     await page.locator('input').fill(userData.email);

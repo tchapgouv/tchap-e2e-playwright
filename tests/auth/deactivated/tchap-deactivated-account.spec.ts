@@ -68,7 +68,6 @@ test.describe('Tchap : deactivated account', () => {
     //login
     page = await (await browser.newContext()).newPage();
     await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'networkidle' });
-    await page.getByRole('link').filter({ hasText: 'Se connecter' }).click();
     await page.locator('input').fill(userData.email);
     await page.getByRole('button').filter({ hasText: 'Continuer' }).click();
     await screenChecker(page, `/login`);
@@ -100,7 +99,6 @@ test.describe('Tchap : deactivated account', () => {
     //login with another browser
     page = await (await browser.newContext()).newPage();
     await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'networkidle' });
-    await page.getByRole('link').filter({ hasText: 'Se connecter' }).click();
     await page.locator('input').fill(userData.email);
     await page.getByRole('button').filter({ hasText: 'Continuer' }).click();
     await screenChecker(page, `/login`);
