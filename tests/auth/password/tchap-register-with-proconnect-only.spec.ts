@@ -24,8 +24,6 @@ const catch_all = ".*";
  */
 async function startRegisterFlowWithEmail(page: Page, email: string, screen: ScreenCheckerFixture) {
   await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'load' });
-  await screen(page, '#/welcome');
-  await page.getByRole('link').filter({ hasText: 'Créer un compte' }).click();
 
   await screen(page, '#/email-precheck-sso');
   await page.locator('input').fill(email);

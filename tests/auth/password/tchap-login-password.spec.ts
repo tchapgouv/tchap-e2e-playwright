@@ -14,9 +14,6 @@ test.describe('Tchap : Login password', () => {
 
     await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'networkidle' });
 
-    await screenChecker(page, `#/welcome`);
-    await page.getByRole('link').filter({ hasText: 'Se connecter' }).click();
-
     await screenChecker(page, `#/email-precheck-sso`);
     await page.locator('input').fill(userData.email);
     await page.getByRole('button').filter({ hasText: 'Continuer' }).click();
@@ -53,9 +50,6 @@ test.describe('Tchap : Login password', () => {
 
     // Start from Element Web welcome page with a standard-domain email
     await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'networkidle' });
-    await screenChecker(page, '#/welcome');
-
-    await page.getByRole('link').filter({ hasText: 'Se connecter' }).click();
 
     await screenChecker(page, '#/email-precheck-sso');
     await page.locator('input').fill(userData.email);

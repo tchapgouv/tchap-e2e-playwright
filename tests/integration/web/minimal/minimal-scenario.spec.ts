@@ -236,8 +236,6 @@ test.describe('Minimal scenario', () => {
 
       //create account
       await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'load' });
-      await screenChecker(page, '#/welcome');
-      await page.getByRole('link').filter({ hasText: 'Créer un compte' }).click();
 
       await screenChecker(page, '#/email-precheck-sso');
       await page.locator('input').fill(agent_user.email);
@@ -447,8 +445,6 @@ test.describe('Minimal scenario', () => {
 
       //register user on ext01 (with MAS)
       await page_ext.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'load' });
-      await screenChecker(page_ext, '#/welcome');
-      await page_ext.getByRole('link').filter({ hasText: 'Créer un compte' }).click();
 
       await screenChecker(page_ext, '#/email-precheck-sso');
       await page_ext.locator('input').fill(external_user.email);

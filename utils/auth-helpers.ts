@@ -119,10 +119,6 @@ export async function performOidcLoginFromTchap(
   //we go to the welcome and then to the login page because sometimes the email field disapears
   await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'networkidle' });
 
-  await screenChecker(page, '#/welcome');
-
-  await page.getByRole('link').filter({ hasText: 'Se connecter' }).click();
-
   await page.locator('input').fill(hintEmail);
 
   // Click on "Continuer" button
@@ -279,11 +275,7 @@ export async function loginWithPassword(
   userData: { email: string; password: string },
   screenChecker: ScreenCheckerFixture
 ) {
-  await page.goto(`${ELEMENT_URL}/#/welcome`, { waitUntil: 'networkidle' });
-
-  // Welcome page
-  await screenChecker(page, `#/welcome`);
-  await page.getByRole('link').filter({ hasText: 'Se connecter' }).click();
+  await page.goto(`${ELEMENT_URL}/`, { waitUntil: 'networkidle' });
 
   // Email precheck
   await screenChecker(page, `#/email-precheck-sso`);
@@ -299,28 +291,6 @@ export async function loginWithPassword(
   // Consent page
   await screenChecker(page, `/consent`);
   await page.getByRole('button').filter({ hasText: 'Continuer' }).click();
-}
-
-/**
- * Same as performPasswordLogin but without the screenshots
- */
-export async function performSimplePasswordLogin(page: Page, user: TestUser): Promise<void> {
-  console.log(`[Auth] Performing password login for user: ${user.username}`);
-
-  // Navigate to the login page
-  await page.goto('/login');
-
-  // Fill in the username and password
-  await page.locator('input[name="username"]').fill(user.username);
-  await page.locator('input[name="password"]').fill(user.password);
-
-  // Click the login button (submit the form)
-  await page.locator('button[type="submit"]').click();
-
-  // Wait for successful login (redirect to dashboard or home page)
-  await page.waitForURL((url) => !url.toString().includes('/login'));
-
-  console.log(`[Auth] Password login successful for user: ${user.username}`);
 }
 
 export function generateRoomName(prefix: string) {
